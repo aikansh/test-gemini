@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 0.8rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .schedule-container {
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .schedule-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-item.break {
+            background-color: #f9f9f9;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .schedule-item-time {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .schedule-item-title {
+            font-size: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .schedule-item-speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+
+        .schedule-item-category {
+            margin-top: 1rem;
+        }
+
+        .schedule-item-category span {
+            display: inline-block;
+            background-color: #eee;
+            color: #333;
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talks Today</h1>
+        <p>A one-day event filled with insightful technical talks.</p>
+    </header>
+    <main>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search by category (e.g., AI, JavaScript, Cloud)...">
+        </div>
+        <div id="schedule" class="schedule-container"></div>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const talks = [
+              {
+                "title": "The Future of Artificial Intelligence",
+                "speakers": ["Dr. Evelyn Reed"],
+                "category": ["AI", "Machine Learning", "Future Tech"],
+                "description": "A deep dive into the next generation of AI and its potential impact on society."
+              },
+              {
+                "title": "Modern JavaScript Frameworks in 2026",
+                "speakers": ["Johnathan Code", "Sarah Script"],
+                "category": ["JavaScript", "Web Development", "Frameworks"],
+                "description": "An overview of the most popular JavaScript frameworks and their use cases in modern web development."
+              },
+              {
+                "title": "Cloud-Native Application Security",
+                "speakers": ["Dana Byte"],
+                "category": ["Cloud", "Security", "DevOps"],
+                "description": "Learn how to secure your cloud-native applications from common threats and vulnerabilities."
+              },
+              {
+                "title": "Building Scalable APIs with GraphQL",
+                "speakers": ["Tom Query"],
+                "category": ["API", "GraphQL", "Backend"],
+                "description": "A practical guide to designing and building scalable and efficient APIs with GraphQL."
+              },
+              {
+                "title": "The Quantum Computing Revolution",
+                "speakers": ["Professor Quantum"],
+                "category": ["Quantum Computing", "Future Tech", "Science"],
+                "description": "An introduction to the principles of quantum computing and its revolutionary potential."
+              },
+              {
+                "title": "UI/UX Design for Developers",
+                "speakers": ["Alice Designer", "Bob Coder"],
+                "category": ["UI/UX", "Design", "Web Development"],
+                "description": "Learn the fundamentals of UI/UX design and how to apply them to create beautiful and user-friendly applications."
+              }
+            ];
+
+            const scheduleContainer = document.getElementById('schedule');
+            const searchInput = document.getElementById('searchInput');
+
+            const scheduleTimes = [
+                { time: "10:00 AM - 11:00 AM", type: "talk", talkIndex: 0 },
+                { time: "11:00 AM - 11:10 AM", type: "break", title: "Break" },
+                { time: "11:10 AM - 12:10 PM", type: "talk", talkIndex: 1 },
+                { time: "12:10 PM - 12:20 PM", type: "break", title: "Break" },
+                { time: "12:20 PM - 1:20 PM", type: "talk", talkIndex: 2 },
+                { time: "1:20 PM - 2:20 PM", type: "break", title: "Lunch Break" },
+                { time: "2:20 PM - 3:20 PM", type: "talk", talkIndex: 3 },
+                { time: "3:20 PM - 3:30 PM", type: "break", title: "Break" },
+                { time: "3:30 PM - 4:30 PM", type: "talk", talkIndex: 4 },
+                { time: "4:30 PM - 4:40 PM", type: "break", title: "Break" },
+                { time: "4:40 PM - 5:40 PM", type: "talk", talkIndex: 5 },
+            ];
+
+            function renderSchedule(filter = '') {
+                scheduleContainer.innerHTML = '';
+                const lowercasedFilter = filter.toLowerCase();
+
+                scheduleTimes.forEach(item => {
+                    if (item.type === 'talk') {
+                        const talk = talks[item.talkIndex];
+                        const hasCategory = talk.category.some(cat => cat.toLowerCase().includes(lowercasedFilter));
+
+                        if (filter && !hasCategory) {
+                            return;
+                        }
+
+                        const talkElement = document.createElement('div');
+                        talkElement.classList.add('schedule-item');
+                        talkElement.innerHTML = `
+                            <div class="schedule-item-time">${item.time}</div>
+                            <h2 class="schedule-item-title">${talk.title}</h2>
+                            <div class="schedule-item-speakers">By: ${talk.speakers.join(', ')}</div>
+                            <p class="schedule-item-description">${talk.description}</p>
+                            <div class="schedule-item-category">
+                                ${talk.category.map(cat => `<span>${cat}</span>`).join('')}
+                            </div>
+                        `;
+                        scheduleContainer.appendChild(talkElement);
+                    } else if (!filter) { // Only show breaks when not filtering
+                        const breakElement = document.createElement('div');
+                        breakElement.classList.add('schedule-item', 'break');
+                        breakElement.innerHTML = `
+                            <div class="schedule-item-time">${item.time}</div>
+                            <h2 class="schedule-item-title">${item.title}</h2>
+                        `;
+                        scheduleContainer.appendChild(breakElement);
+                    }
+                });
+            }
+
+            searchInput.addEventListener('input', (e) => {
+                renderSchedule(e.target.value);
+            });
+
+            renderSchedule();
+        });
+    </script>
+</body>
+</html>
